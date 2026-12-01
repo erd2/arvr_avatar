@@ -1,0 +1,10 @@
+vosk==0.3.45
+sounddevice==0.5.6
+opencv-python==5.1.0.95
+numpy==2.5.5
+pymorphy3==2.0.6
+pymorphy3-dicts-ru==2.4.417150.4580142
+pillow
+requests
+# Опционально, для --whisper:
+# faster-whisper

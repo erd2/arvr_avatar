@@ -1,0 +1,57 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Микрофон → текст",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/step1_mic.py",
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "2. Показать жест (привет)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/step2_show_sign.py",
+      "args": ["--word", "привет"],
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "2. Список слов",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/step2_show_sign.py",
+      "args": ["--list"],
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "3. Речь → жесты",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/step3_live.py",
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "Собрать data/signs.json",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/build_signs.py",
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    }
+  ]
+}

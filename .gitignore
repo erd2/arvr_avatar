@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Большие данные и сгенерированные файлы
+data/slovo_mediapipe.json
+data/chunks/
+data/signs.json
+models/
+
+# Лицензия скачивается скриптом/вручную
+/license_en_us.pdf
