@@ -17,7 +17,7 @@ from collections import deque
 
 import cv2
 
-from avatar.morph import lookup_key, tokenize
+from avatar.morph import build_lookup, lookup_key, normalize_text, tokenize
 from avatar.render import compose
 from avatar.signs import Sign, load_signs
 from avatar.speech import SpeechError, VoskRecognizer, WhisperRecognizer
@@ -67,8 +67,8 @@ def main() -> None:
         print(f"Ошибка: {exc}")
         return
 
-    print(f"Жестов в словаре: {len(signs)}. Доступны: "
-          f"{', '.join(sorted(s.label for s in signs.values()))}")
+    lookup = build_lookup(signs)
+    print(f"Жестов в словаре: {len(signs)}. Список: python step2_show_sign.py --list")
 
     phrases: queue.Queue[str] = queue.Queue()
     target = whisper_producer if args.whisper else vosk_producer
@@ -86,7 +86,7 @@ def main() -> None:
         nonlocal current, current_word, t0, not_found_until, status
         while pending:
             word = pending.popleft()
-            key = lookup_key(word, signs)
+            key = word if word in signs else lookup_key(word, lookup)
             if key is None:
                 current, current_word = None, word
                 not_found_until = time.perf_counter() + NOT_FOUND_SECONDS
@@ -115,7 +115,12 @@ def main() -> None:
                 cv2.destroyAllWindows()
                 return
             transcript = phrase
-            pending.extend(tokenize(phrase))
+            # Сначала пробуем фразу целиком: в Slovo есть классы из двух слов.
+            norm = normalize_text(phrase)
+            if norm in lookup:
+                pending.append(lookup[norm])
+            else:
+                pending.extend(tokenize(phrase))
 
         playing = current is not None and (now - t0) < current.duration + PAUSE_AFTER_SIGN
         waiting_not_found = current is None and now < not_found_until

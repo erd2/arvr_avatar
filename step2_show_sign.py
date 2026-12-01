@@ -17,13 +17,13 @@ import time
 import cv2
 
 from avatar.config import SIGNS_JSON
-from avatar.morph import lookup_key, normalize_text
+from avatar.morph import build_lookup, lookup_key, normalize_text
 from avatar.render import compose
 from avatar.signs import Sign, load_signs
 
 
-def find_sign(signs: dict[str, Sign], query: str) -> Sign | None:
-    key = lookup_key(query, signs)
+def find_sign(signs: dict[str, Sign], lookup: dict[str, str], query: str) -> Sign | None:
+    key = lookup_key(query, lookup)
     if key:
         return signs[key]
     norm = normalize_text(query)
@@ -57,7 +57,7 @@ def main() -> None:
             return
         return
 
-    sign = find_sign(signs, args.word)
+    sign = find_sign(signs, build_lookup(signs), args.word)
     if sign is None:
         print(f"Слово «{args.word}» не найдено в подмножестве.")
         print("Доступные слова:", ", ".join(sorted(s.label for s in signs.values())))

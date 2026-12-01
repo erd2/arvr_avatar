@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from avatar.config import ANNOTATIONS_CSV, CLASSES_TXT, PROTOTYPE_WORDS  # noqa: E402
+from avatar.config import ANNOTATIONS_CSV, CLASSES_TXT  # noqa: E402
 
 
 def main() -> None:
@@ -38,9 +38,8 @@ def main() -> None:
     for index, word in enumerate(classes, 1):
         print(f"{index:4}. {word}  ({counts[word]})")
 
-    print("\nСлова прототипа:")
-    for key, label in PROTOTYPE_WORDS.items():
-        print(f"  {key:10} -> {label!r}  ({counts[label]} примеров)")
+    print(f"\nПрототип собирает все {len(classes)} классов "
+          "(scripts/build_signs.py).")
 
 
 if __name__ == "__main__":

@@ -30,11 +30,39 @@ def lemmas(text: str) -> list[str]:
     return [lemma(w) for w in tokenize(text)]
 
 
-def lookup_key(word: str, dictionary: dict[str, object]) -> str | None:
-    """Ищет слово в словаре жестов: лемма -> алиас -> точная форма."""
+def lemma_phrase(text: str) -> str:
+    """Начальные формы всех слов, через пробел (для классов из двух слов)."""
+    return " ".join(lemma(w) for w in tokenize(text))
+
+
+def build_lookup(signs: dict[str, object]) -> dict[str, str]:
+    """Индекс «вариант написания -> ключ жеста» для всего словаря.
+
+    Для каждого класса индексируются само название, его лемма (или леммы всех
+    слов для многословных классов), а также алиасы из config.WORD_ALIASES.
+    """
+    index: dict[str, str] = {}
+    for key, sign in signs.items():
+        label = getattr(sign, "label", key)
+        norm = normalize_text(label)
+        variants = {norm, normalize_text(key)}
+        variants.add(lemma_phrase(norm) if " " in norm else lemma(norm))
+        for variant in variants:
+            if variant:
+                index.setdefault(variant, key)
+
+    for alias, target in WORD_ALIASES.items():
+        for candidate in (normalize_text(target), lemma(target)):
+            if candidate in index:
+                index.setdefault(alias, index[candidate])
+                break
+    return index
+
+
+def lookup_key(word: str, lookup: dict[str, str]) -> str | None:
+    """Ищет слово в индексе: лемма -> алиас -> точная форма."""
     base = lemma(word)
-    candidates = [base, WORD_ALIASES.get(base, base), normalize_text(word)]
-    for candidate in candidates:
-        if candidate in dictionary:
-            return candidate
+    for candidate in (base, WORD_ALIASES.get(base, base), normalize_text(word)):
+        if candidate in lookup:
+            return lookup[candidate]
     return None

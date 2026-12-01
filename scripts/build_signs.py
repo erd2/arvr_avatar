@@ -1,8 +1,8 @@
-"""Собирает подмножество жестов Slovo из большого JSON в data/signs.json.
+"""Собирает все жесты Slovo из большого JSON в data/signs.json.
 
-Читает annotations.csv, берёт по одному примеру на слово из PROTOTYPE_WORDS,
-потоково вытаскивает точки рук из slovo_mediapipe.json (файл целиком в память
-не загружается), центрирует и масштабирует координаты.
+Читает annotations.csv, берёт по одному примеру на каждый класс (кроме
+no_event), потоково вытаскивает точки рук из slovo_mediapipe.json (файл целиком
+в память не загружается), центрирует и масштабирует координаты.
 
 Запуск:  python scripts/build_signs.py
 """
@@ -19,15 +19,15 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from avatar.config import (
+from avatar.config import (  # noqa: E402
     ANNOTATIONS_CSV,
     LANDMARKS_JSON,
-    PROTOTYPE_WORDS,
     SIGNS_JSON,
-)  # noqa: E402
+)
 
 HANDS = ("hand 1", "hand 2")
 VIDEO_FPS = 30.0
+IGNORED_CLASSES = {"no_event"}
 
 
 def normalize_label(label: str) -> str:
@@ -35,21 +35,22 @@ def normalize_label(label: str) -> str:
 
 
 def pick_examples() -> dict[str, dict[str, str]]:
-    """По одному ролику на класс: предпочитаем train=True."""
-    wanted = {normalize_label(label): (key, label) for key, label in PROTOTYPE_WORDS.items()}
+    """По одному ролику на каждый класс: предпочитаем train=True.
+
+    Классы, различающиеся только регистром или «ё», склеиваются.
+    """
     chosen: dict[str, dict[str, str]] = {}
     with ANNOTATIONS_CSV.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             label = row["text"]
+            if label in IGNORED_CLASSES:
+                continue
             norm = normalize_label(label)
-            if norm not in wanted:
+            if not norm:
                 continue
             current = chosen.get(norm)
             if current is None or (row["train"] == "True" and current["train"] != "True"):
                 chosen[norm] = row
-    missing = set(wanted) - set(chosen)
-    if missing:
-        raise SystemExit(f"В annotations.csv нет классов: {sorted(missing)}")
     return chosen
 
 
@@ -179,7 +180,7 @@ def main() -> None:
 
     examples = pick_examples()
     by_id = {row["attachment_id"]: (norm, row) for norm, row in examples.items()}
-    print(f"Нужно записей: {len(by_id)}; в JSON есть все? перебираем {LANDMARKS_JSON.name}…")
+    print(f"Классов: {len(by_id)}; перебираем {LANDMARKS_JSON.name}…")
 
     found: dict[str, dict] = {}
     for index, (attachment_id, raw_frames) in enumerate(iter_entries(LANDMARKS_JSON), 1):
@@ -199,7 +200,8 @@ def main() -> None:
             "fps": round(fps, 2),
             "frames": frames,
         }
-        print(f"  + {row['text']}: {len(frames)} кадров, {fps:.1f} fps")
+        if len(found) % 100 == 0:
+            print(f"  + найдено {len(found)} из {len(by_id)}")
         if len(found) == len(by_id):
             break
 
