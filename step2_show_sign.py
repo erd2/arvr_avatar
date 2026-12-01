@@ -82,7 +82,9 @@ def main() -> None:
                     break
                 started = time.perf_counter()
                 t = 0.0
-        frame = compose(sign.hands_at(t), sign.label, transcript=f"Источник: Slovo / {sign.attachment_id}")
+        hands = sign.hands_at(t)
+        frame = compose(hands, sign.label,
+                        transcript=f"Источник: Slovo / {sign.attachment_id}")
         cv2.imshow("RZYA avatar", frame)
         if cv2.waitKey(33) & 0xFF in (27, ord("q")):
             break
